@@ -7,6 +7,7 @@ import threading
 import pytest
 
 import report
+from main import describe
 from db import ScanDB
 from scanner import ScanResult, Scanner, get_title, parse_banner
 from validate import validate_choice, validate_port_range, validate_target, validate_yes_no
@@ -117,6 +118,11 @@ def test_reports_saved(tmp_path, monkeypatch):
     assert "vsFTPd" in open(text_path).read()
     assert json.load(open(json_path))["open_ports"][0]["port"] == 21
     assert len(report.list_reports()) == 2
+
+
+def test_describe_report_name():
+    assert describe("scan_scanme.nmap.org_20261205_114505.txt") == "Dec 05 11:45 AM  scan   scanme.nmap.org"
+    assert describe("notes.txt") == "notes.txt"
 
 
 def test_base_report_needs_render():

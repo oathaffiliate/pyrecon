@@ -1,5 +1,7 @@
 """ PyRecon: a network recon and reporting tool. """
 
+from datetime import datetime
+
 from db import ScanDB
 from report import CVEReport, JSONReport, TextReport, list_reports, read_report
 from scanner import Scanner
@@ -55,13 +57,26 @@ def split_range(text):
     return parts[0], parts[1]
 
 
+def describe(name):
+    """ Turn "scan_host_20261205_113207.txt" into "Dec 05 11:32 AM  scan   host". """
+    try:
+        kind, rest = name.rsplit(".", 1)[0].split("_", 1)
+        target, day, clock = rest.rsplit("_", 2)
+        when = datetime.strptime(day + clock, "%Y%m%d%H%M%S")
+    except ValueError:    # not a name PyRecon made: show it as it is
+        return name
+    return f"{when:%b %d %I:%M %p}  {kind:<5}  {target}"
+
+
 def do_view_reports():
-    names = list_reports()
+    # JSON copies are for other programs. The name ends in the time stamp, so this sorts newest first.
+    names = sorted((n for n in list_reports() if n.endswith(".txt")),
+                   key=lambda n: n[-19:], reverse=True)
     if not names:
         print("No reports found.")
         return
     for i, name in enumerate(names, start=1):
-        print(f"{i}) {name}")
+        print(f"{i}) {describe(name)}")
     options = [str(i) for i in range(1, len(names) + 1)]
     choice = ask("Open which report? ", lambda text: validate_choice(text, options))
     print()
