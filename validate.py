@@ -23,7 +23,7 @@ def validate_target(target):
 
 def validate_port_range(start, end):
     """ Check a start port and an end port. """
-    start, end = str(start).strip(), str(end).strip()
+    start, end = start.strip(), end.strip()
     if not (start.isdigit() and end.isdigit()):
         raise ValueError("Ports must be whole numbers.")
     start, end = int(start), int(end)

@@ -72,7 +72,7 @@ class ScanResult:
         self.risk = RISKY_PORTS.get(port, "")
 
     def to_dict(self):
-        """ Return the result as a dict, for JSON reports and the database. """
+        """ Return the result as a dict, for JSON reports. """
         return {"port": self.port, "banner": self.banner,
                 "product": self.product, "version": self.version,
                 "title": self.title, "risk": self.risk}

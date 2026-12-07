@@ -26,15 +26,13 @@ class ScanDB:
         self.conn.close()
 
     def save_scan(self, target, results):
-        """ Save one scan and its open ports. Return the new scan id. """
+        """ Save one scan and its open ports. """
         cur = self.conn.execute("INSERT INTO scans (target, scanned_at) VALUES (?, ?)",
                                 (target, datetime.now().isoformat(timespec="seconds")))
-        scan_id = cur.lastrowid
         self.conn.executemany(
             "INSERT INTO ports VALUES (?, ?, ?, ?, ?)",
-            [(scan_id, r.port, r.product, r.version, r.risk) for r in results])
+            [(cur.lastrowid, r.port, r.product, r.version, r.risk) for r in results])
         self.conn.commit()
-        return scan_id
 
     def history(self):
         """ Return a DataFrame with one row per scan and its open port count. """
